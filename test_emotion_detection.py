@@ -1,23 +1,41 @@
-"""Emotion detection using the Watson NLP library (EmotionPredict)."""
+"""Unit tests for the EmotionDetection package."""
 
-import requests
+import unittest
 
-def emotion_detector(text_to_analyze):
+from EmotionDetection.emotion_detection import emotion_detector
 
-    """Send the text to Watson NLP and return the text of the response."""
+class TestEmotionDetector(unittest.TestCase):
 
-    url = (
+    """Check the dominant emotion detected for known statements."""
 
-        "https://sn-watson-emotion.labs.skills.network/v1/"
+    def test_joy(self):
 
-        "watson.runtime.nlp.v1/NlpService/EmotionPredict"
+        """A glad statement is detected as joy."""
 
-    )
+        result = emotion_detector("I am glad this happened")
 
-    headers = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
+        self.assertEqual(result["dominant_emotion"], "joy")
 
-    input_json = {"raw_document": {"text": text_to_analyze}}
+    def test_anger(self):
 
-    response = requests.post(url, json=input_json, headers=headers, timeout=30)
+        """A mad statement is detected as anger."""
 
-    return response.text
+        result = emotion_detector("I am really mad about this")
+
+        self.assertEqual(result["dominant_emotion"], "anger")
+
+    def test_disgust(self):
+
+        """A disgusted statement is detected as disgust."""
+
+        result = emotion_detector("I feel disgusted just hearing about this")
+
+        self.assertEqual(result["dominant_emotion"], "disgust")
+
+    def test_sadness(self):
+
+        """A sad statement is detected as sadness."""
+
+        result = emotion_detector("I am so sad about this")
+
+        self.assertEqual(result["dominant_emotion"],
