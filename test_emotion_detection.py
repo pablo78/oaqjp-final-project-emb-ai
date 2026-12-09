@@ -1,36 +1,37 @@
-"""Flask server for the Emotion Detection web application."""
-from flask import Flask, render_template, request
+"""Unit tests for the EmotionDetection package."""
+import unittest
 
 from EmotionDetection.emotion_detection import emotion_detector
 
-app = Flask(__name__)
 
+class TestEmotionDetector(unittest.TestCase):
+    """Check the dominant emotion detected for known statements."""
 
-@app.route("/emotionDetector")
-def emotion_detector_route():
-    """Analyze the text received in the query string and describe its emotions."""
-    text_to_analyze = request.args.get("textToAnalyze", "")
-    result = emotion_detector(text_to_analyze)
+    def test_joy(self):
+        """A glad statement is detected as joy."""
+        result = emotion_detector("I am glad this happened")
+        self.assertEqual(result["dominant_emotion"], "joy")
 
-    if result["dominant_emotion"] is None:
-        return "Invalid text! Please try again!"
+    def test_anger(self):
+        """A mad statement is detected as anger."""
+        result = emotion_detector("I am really mad about this")
+        self.assertEqual(result["dominant_emotion"], "anger")
 
-    return (
-        "For the given statement, the system response is "
-        f"'anger': {result['anger']}, "
-        f"'disgust': {result['disgust']}, "
-        f"'fear': {result['fear']}, "
-        f"'joy': {result['joy']} and "
-        f"'sadness': {result['sadness']}. "
-        f"The dominant emotion is {result['dominant_emotion']}."
-    )
+    def test_disgust(self):
+        """A disgusted statement is detected as disgust."""
+        result = emotion_detector("I feel disgusted just hearing about this")
+        self.assertEqual(result["dominant_emotion"], "disgust")
 
+    def test_sadness(self):
+        """A sad statement is detected as sadness."""
+        result = emotion_detector("I am so sad about this")
+        self.assertEqual(result["dominant_emotion"], "sadness")
 
-@app.route("/")
-def render_index_page():
-    """Render the main page of the application."""
-    return render_template("index.html")
+    def test_fear(self):
+        """An afraid statement is detected as fear."""
+        result = emotion_detector("I am really afraid that this will happen")
+        self.assertEqual(result["dominant_emotion"], "fear")
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    unittest.main()
