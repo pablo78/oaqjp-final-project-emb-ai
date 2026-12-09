@@ -18,4 +18,19 @@ def emotion_detector_route():
     return (
         "For the given statement, the system response is "
         f"'anger': {result['anger']}, "
-        f"'disgust':
+        f"'disgust': {result['disgust']}, "
+        f"'fear': {result['fear']}, "
+        f"'joy': {result['joy']} and "
+        f"'sadness': {result['sadness']}. "
+        f"The dominant emotion is {result['dominant_emotion']}."
+    )
+
+
+@app.route("/")
+def render_index_page():
+    """Render the main page of the application."""
+    return render_template("index.html")
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
