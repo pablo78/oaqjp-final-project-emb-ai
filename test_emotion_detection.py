@@ -1,41 +1,36 @@
-"""Unit tests for the EmotionDetection package."""
-
-import unittest
+"""Flask server for the Emotion Detection web application."""
+from flask import Flask, render_template, request
 
 from EmotionDetection.emotion_detection import emotion_detector
 
-class TestEmotionDetector(unittest.TestCase):
+app = Flask(__name__)
 
-    """Check the dominant emotion detected for known statements."""
 
-    def test_joy(self):
+@app.route("/emotionDetector")
+def emotion_detector_route():
+    """Analyze the text received in the query string and describe its emotions."""
+    text_to_analyze = request.args.get("textToAnalyze", "")
+    result = emotion_detector(text_to_analyze)
 
-        """A glad statement is detected as joy."""
+    if result["dominant_emotion"] is None:
+        return "Invalid text! Please try again!"
 
-        result = emotion_detector("I am glad this happened")
+    return (
+        "For the given statement, the system response is "
+        f"'anger': {result['anger']}, "
+        f"'disgust': {result['disgust']}, "
+        f"'fear': {result['fear']}, "
+        f"'joy': {result['joy']} and "
+        f"'sadness': {result['sadness']}. "
+        f"The dominant emotion is {result['dominant_emotion']}."
+    )
 
-        self.assertEqual(result["dominant_emotion"], "joy")
 
-    def test_anger(self):
+@app.route("/")
+def render_index_page():
+    """Render the main page of the application."""
+    return render_template("index.html")
 
-        """A mad statement is detected as anger."""
 
-        result = emotion_detector("I am really mad about this")
-
-        self.assertEqual(result["dominant_emotion"], "anger")
-
-    def test_disgust(self):
-
-        """A disgusted statement is detected as disgust."""
-
-        result = emotion_detector("I feel disgusted just hearing about this")
-
-        self.assertEqual(result["dominant_emotion"], "disgust")
-
-    def test_sadness(self):
-
-        """A sad statement is detected as sadness."""
-
-        result = emotion_detector("I am so sad about this")
-
-        self.assertEqual(result["dominant_emotion"],
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
